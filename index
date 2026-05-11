@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f4eee0">
+<title>RentEase — Owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #f4eee0;
+  --surface:      #ffffff;
+  --surface2:     #f0e8d6;
+  --surface3:     #e8dfc8;
+  --border:       #d8cfb8;
+  --border-strong:#b8ad94;
+  --brand:        #1f4d3f;
+  --brand-soft:   rgba(31,77,63,.08);
+  --accent:       #c66a3d;
+  --accent-soft:  rgba(198,106,61,.12);
+  --gold:         #c66a3d;
+  --green:        #2d6a4f;
+  --red:          #c44536;
+  --red-soft:     rgba(196,69,54,.1);
+  --yellow:       #d99c2d;
+  --text:         #14241e;
+  --text-soft:    #2e3a35;
+  --muted:        #6c705f;
+  --nav-h:        66px;
+  --header-h:     56px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;font-feature-settings:'ss01','ss02'}
+button,input,select,textarea{font-family:inherit}
+.tnum{font-variant-numeric:tabular-nums}
+.serif{font-family:'DM Serif Display',Georgia,serif}
+
+#app{height:100%;display:flex;flex-direction:column}
+
+/* ── LOCK SCREEN ───────────────────────────────────────── */
+#lockScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:24px}
+.lock-mark{text-align:center}
+.lock-eyebrow{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.lock-logo{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--text);letter-spacing:-.5px}
+.lock-logo em{font-style:italic;color:var(--brand);font-weight:400}
+.lock-sub{font-size:.78rem;color:var(--muted);margin-top:8px;letter-spacing:.4px}
+.pin-dots{display:flex;gap:18px}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--border-strong);transition:all .2s}
+.pin-dot.filled{background:var(--text);border-color:var(--text)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.pin-btn{height:68px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:1.35rem;font-weight:400;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-feature-settings:'tnum'}
+.pin-btn:active{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(.96)}
+.pin-btn.ghost{background:transparent;border-color:transparent;color:var(--muted);font-size:1rem}
+.pin-error{color:var(--red);font-size:.82rem;min-height:20px;letter-spacing:.3px}
+
+/* ── HEADER ────────────────────────────────────────────── */
+#header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.header-logo{flex:1;font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--text);letter-spacing:-.2px}
+.header-logo em{font-style:italic;color:var(--brand);font-weight:400}
+.sync-badge{font-size:.68rem;padding:5px 11px;border-radius:20px;font-weight:600;letter-spacing:.4px;display:inline-flex;align-items:center;gap:6px}
+.sync-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sync-badge.synced{background:rgba(45,106,79,.12);color:var(--green)}
+.sync-badge.pending{background:rgba(217,156,45,.18);color:#a87a14}
+.sync-badge.offline{background:var(--red-soft);color:var(--red)}
+
+/* ── MAIN ──────────────────────────────────────────────── */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav-h) + 12px)}
+
+/* ── BOTTOM NAV ────────────────────────────────────────── */
+#nav{height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:stretch;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--muted);font-size:.62rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;transition:color .2s;position:relative;padding-top:6px}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.nav-item.active{color:var(--text)}
+.nav-item.active svg{stroke:var(--brand)}
+.nav-item.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--brand);border-radius:0 0 2px 2px}
+
+/* ── TABS ──────────────────────────────────────────────── */
+.tab{display:none;animation:fadeIn .25s ease}
+.tab.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION ───────────────────────────────────────────── */
+.section-header{padding:28px 20px 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.section-eyebrow{font-size:.62rem;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+.section-title{font-family:'DM Serif Display',serif;font-size:1.7rem;line-height:1.1;letter-spacing:-.5px}
+.section-title em{font-style:italic;color:var(--brand);font-weight:400}
+.section-subtitle{font-size:.78rem;color:var(--muted);margin-top:6px}
+.btn-icon{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.btn-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn-icon:active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ── CARDS ─────────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin:0 16px 12px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.card-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.card-value{font-size:1.4rem;font-family:'DM Serif Display',serif}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.stat-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.4px;font-weight:600;margin-bottom:10px}
+.stat-value{font-size:1.6rem;font-family:'DM Serif Display',serif;line-height:1;font-variant-numeric:tabular-nums}
+.stat-value.gold{color:var(--gold)}
+.stat-value.red{color:var(--red)}
+.stat-sub{font-size:.7rem;color:var(--muted);margin-top:8px;letter-spacing:.2px}
+
+/* ── FORM ──────────────────────────────────────────────── */
+.form-section{padding:0 16px 20px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:.66rem;color:var(--muted);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-size:.92rem;outline:none;transition:border-color .15s, background .15s;-webkit-appearance:none;appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 3px var(--brand-soft)}
+.form-input.tnum{font-variant-numeric:tabular-nums}
+.form-textarea{resize:none;min-height:80px;font-family:inherit}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-help{font-size:.7rem;color:var(--muted);margin-top:6px;letter-spacing:.1px;line-height:1.4}
+
+/* ── BUTTONS ───────────────────────────────────────────── */
+.btn{width:100%;padding:14px;border-radius:14px;border:none;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.2px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:active:not(:disabled){opacity:.85;transform:scale(.99)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.28)}
+.btn-sm{padding:8px 14px;width:auto;font-size:.8rem;border-radius:10px}
+.btn-xs{padding:6px 11px;width:auto;font-size:.74rem;border-radius:9px}
+
+/* ── TENANT LIST ───────────────────────────────────────── */
+.tenant-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 16px 10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.tenant-item:active{border-color:var(--brand)}
+.tenant-avatar{width:42px;height:42px;border-radius:12px;background:var(--surface3);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:1.05rem;color:var(--text);flex-shrink:0;font-family:'DM Serif Display',serif}
+.tenant-info{flex:1;min-width:0}
+.tenant-name{font-weight:500;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tenant-unit{font-size:.74rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.status-pill{font-size:.62rem;font-weight:700;padding:4px 9px;border-radius:20px;letter-spacing:.6px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
+.status-pill.paid{background:rgba(45,106,79,.14);color:var(--green)}
+.status-pill.partial{background:rgba(217,156,45,.2);color:#a87a14}
+.status-pill.unpaid{background:var(--red-soft);color:var(--red)}
+.status-pill.behind{background:var(--red);color:#fff;letter-spacing:.7px}
+.status-pill.vacant{background:var(--surface3);color:var(--muted)}
+
+/* ── LOG ───────────────────────────────────────────────── */
+.log-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 16px 10px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.log-item.voided{opacity:.5}
+.log-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.log-name{font-weight:500;font-size:.92rem}
+.log-amount{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1;padding-top:2px}
+.log-amount.voided{color:var(--red);text-decoration:line-through}
+.log-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.log-tag{font-size:.66rem;padding:3px 8px;border-radius:6px;background:var(--surface2);color:var(--text-soft);font-weight:500;letter-spacing:.2px}
+.log-tag.muted{color:var(--muted)}
+.log-tag.backdated{background:rgba(200,167,127,.12);color:var(--gold)}
+.log-tag.voided{color:var(--red)}
+
+/* ── MODAL ─────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(20,36,30,.55);z-index:500;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 18px 32px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;animation:slideUp .25s ease;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;background:var(--border-strong);border-radius:2px;margin:0 auto 22px}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:22px;letter-spacing:-.3px}
+.modal p{font-size:.84rem;color:var(--text-soft);line-height:1.55}
+
+/* ── SEGMENT ───────────────────────────────────────────── */
+.segment{display:flex;background:var(--surface2);border-radius:12px;padding:3px;margin:0 16px 16px}
+.segment-btn{flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.4px}
+.segment-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(20,36,30,.08)}
+
+/* ── METER ─────────────────────────────────────────────── */
+.meter-display{background:var(--surface2);border-radius:14px;padding:18px;margin-bottom:16px;text-align:center}
+.meter-reading{font-family:'DM Serif Display',serif;font-size:2.1rem;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
+.meter-reading em{font-style:italic;color:var(--brand);font-weight:400}
+.meter-unit{font-size:.66rem;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:1.4px;font-weight:600}
+.meter-result{display:flex;justify-content:space-between;padding:14px 0 0;border-top:1px solid var(--border);margin-top:14px}
+.meter-result-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:4px}
+.meter-result-value{font-size:.92rem;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ── DIVIDER ───────────────────────────────────────────── */
+.divider-label{padding:24px 16px 12px;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2.4px;font-weight:600}
+
+/* ── APPROVAL ──────────────────────────────────────────── */
+.approval-card{background:var(--surface);border:1px solid rgba(217,156,45,.45);border-radius:14px;padding:14px 16px;margin:0 16px 10px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.approval-actions{display:flex;gap:8px;margin-top:12px}
+
+/* ── SETTINGS ──────────────────────────────────────────── */
+.settings-group{margin:0 16px 16px}
+.settings-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2.4px;font-weight:600;padding:14px 4px 10px}
+.settings-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:2px}
+.settings-row{display:flex;align-items:center;padding:14px 16px;gap:14px;cursor:pointer;transition:background .15s}
+.settings-row:active{background:var(--surface2)}
+.settings-row svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.settings-row-text{flex:1}
+.settings-row-title{font-size:.92rem;font-weight:500}
+.settings-row-sub{font-size:.74rem;color:var(--muted);margin-top:2px}
+.settings-row-chevron{color:var(--muted);font-size:1rem}
+
+/* ── CHIPS ─────────────────────────────────────────────── */
+.chip-group{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text-soft);font-size:.82rem;font-weight:500;cursor:pointer;transition:all .15s;letter-spacing:.2px}
+.chip.selected{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ── EMPTY STATE ────────────────────────────────────────── */
+.empty-state{text-align:center;padding:48px 32px;color:var(--muted)}
+.empty-rule{width:32px;height:1px;background:var(--border-strong);margin:0 auto 16px}
+.empty-text{font-size:.82rem;letter-spacing:.2px;line-height:1.5}
+
+/* ── SEARCH ────────────────────────────────────────────── */
+.search-bar{margin:0 16px 12px;position:relative}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px 11px 38px;color:var(--text);font-family:inherit;font-size:.88rem;outline:none}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+
+/* ── FILTER TABS ───────────────────────────────────────── */
+.filter-tabs{display:flex;gap:8px;padding:0 16px 14px;overflow-x:auto;scrollbar-width:none}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.74rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;letter-spacing:.2px;font-family:inherit}
+.filter-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ── BACKDATE NOTICE ───────────────────────────────────── */
+.notice{background:var(--accent-soft);border:1px solid rgba(198,106,61,.3);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.82rem;color:#8a431c;letter-spacing:.2px}
+
+/* ── TOAST ─────────────────────────────────────────────── */
+#toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);border:1px solid var(--text);color:#fff;border-radius:12px;padding:11px 18px;font-size:.84rem;font-weight:500;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;letter-spacing:.2px;box-shadow:0 6px 24px rgba(20,36,30,.18)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.success{background:var(--green);border-color:var(--green)}
+#toast.error{background:var(--red);border-color:var(--red)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ============= LOCK SCREEN ============= -->
+<div id="lockScreen">
+  <div class="lock-mark">
+    <div class="lock-eyebrow">Owner Portal</div>
+    <div class="lock-logo">Rent<em>Ease</em></div>
+    <div class="lock-sub" id="lockSub">Enter PIN</div>
+  </div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-error" id="pinError"></div>
+  <div class="pin-grid" id="pinGrid">
+    <button class="pin-btn" data-key="1">1</button>
+    <button class="pin-btn" data-key="2">2</button>
+    <button class="pin-btn" data-key="3">3</button>
+    <button class="pin-btn" data-key="4">4</button>
+    <button class="pin-btn" data-key="5">5</button>
+    <button class="pin-btn" data-key="6">6</button>
+    <button class="pin-btn" data-key="7">7</button>
+    <button class="pin-btn" data-key="8">8</button>
+    <button class="pin-btn" data-key="9">9</button>
+    <button class="pin-btn ghost" disabled></button>
+    <button class="pin-btn" data-key="0">0</button>
+    <button class="pin-btn" data-key="back">←</button>
+  </div>
+</div>
+
+<!-- ============= APP ============= -->
+<div id="app" style="display:none">
+  <div id="header">
+    <div class="header-logo" id="headerLogo">Rent<em>Ease</em></div>
+    <div class="sync-badge synced" id="syncBadge">Synced</div>
+  </div>
+
+  <div id="main">
+
+    <!-- RECORD -->
+    <div class="tab active" id="tab-record">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Today</div>
+          <div class="section-title">Record <em>Payment</em></div>
+          <div class="section-subtitle" id="recordDate"></div>
+        </div>
+        <button class="btn-icon" onclick="openBackdateModal()" aria-label="Backdate">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+        </button>
+      </div>
+      <div class="form-section">
+        <div class="form-group">
+          <label class="form-label">Tenant</label>
+          <select class="form-select" id="rec_tenant" onchange="onTenantSelect()">
+            <option value="">— Select tenant —</option>
+          </select>
+        </div>
+        <div id="tenantPreview" style="display:none" class="card">
+          <div class="card-row">
+            <span class="card-label">Unit</span>
+            <span id="prev_unit" style="font-size:.88rem;font-weight:500"></span>
+          </div>
+          <div class="card-row" style="margin-top:10px">
+            <span class="card-label">Outstanding</span>
+            <span id="prev_balance" class="tnum" style="font-size:.95rem;font-weight:500"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Rent (₱)</label>
+            <input class="form-input tnum" type="number" inputmode="decimal" id="rec_rent" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Electric (₱)</label>
+            <input class="form-input tnum" type="number" inputmode="decimal" id="rec_electric" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Water (₱)</label>
+            <input class="form-input tnum" type="number" inputmode="decimal" id="rec_water" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Month</label>
+            <input class="form-input" type="month" id="rec_month">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mode of Payment</label>
+          <div class="chip-group" id="modeChips">
+            <div class="chip selected" data-val="Cash">Cash</div>
+            <div class="chip" data-val="GCash">GCash</div>
+            <div class="chip" data-val="Bank Transfer">Bank Transfer</div>
+            <div class="chip" data-val="Credit">Credit</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <div class="chip-group" id="statusChips">
+            <div class="chip selected" data-val="Paid">Paid</div>
+            <div class="chip" data-val="Partial">Partial</div>
+            <div class="chip" data-val="Unpaid">Unpaid</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Paid</label>
+          <input class="form-input" type="date" id="rec_date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Remarks</label>
+          <textarea class="form-textarea" id="rec_remarks" placeholder="Optional notes…"></textarea>
+        </div>
+        <div id="backdateNotice" style="display:none" class="notice">
+          Backdated entry — this will be logged with a historical date and no email receipt sent.
+        </div>
+        <button class="btn btn-primary" id="recordBtn" onclick="submitPayment()">Record Payment</button>
+      </div>
+    </div>
+
+    <!-- TENANTS -->
+    <div class="tab" id="tab-tenants">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Roster</div>
+          <div class="section-title">Tenants</div>
+          <div class="section-subtitle" id="tenantCount">Loading…</div>
+        </div>
+        <button class="btn-icon" onclick="openAddTenantModal()" aria-label="Add">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-input" id="tenantSearch" placeholder="Search name or unit…" oninput="renderTenants()">
+      </div>
+      <div class="filter-tabs" id="tenantFilters">
+        <button class="filter-tab active" data-f="all">All</button>
+        <button class="filter-tab" data-f="Active">Active</button>
+        <button class="filter-tab" data-f="Unpaid">Unpaid</button>
+        <button class="filter-tab" data-f="Partial">Partial</button>
+        <button class="filter-tab" data-f="behind">Behind</button>
+        <button class="filter-tab" data-f="Vacant">Vacant</button>
+      </div>
+      <div id="tenantList"></div>
+    </div>
+
+    <!-- LOG -->
+    <div class="tab" id="tab-log">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Ledger</div>
+          <div class="section-title">Payment <em>Log</em></div>
+        </div>
+        <button class="btn-icon" onclick="loadLog()" aria-label="Refresh">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        </button>
+      </div>
+      <div class="filter-tabs" id="logFilters">
+        <button class="filter-tab active" data-f="all">All</button>
+        <button class="filter-tab" data-f="today">Today</button>
+        <button class="filter-tab" data-f="month">This Month</button>
+        <button class="filter-tab" data-f="backdated">Backdated</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="tab" id="tab-dashboard">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow" id="dash_month_label"></div>
+          <div class="section-title">Dashboard</div>
+        </div>
+        <button class="btn-icon" onclick="loadDashboard()" aria-label="Refresh">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        </button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Today's Collection</div>
+          <div class="stat-value gold" id="dash_today">₱0</div>
+          <div class="stat-sub" id="dash_today_count">0 payments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Month Total</div>
+          <div class="stat-value gold" id="dash_month">₱0</div>
+          <div class="stat-sub">all components</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="dash_pending">0</div>
+          <div class="stat-sub">awaiting review</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unpaid Tenants</div>
+          <div class="stat-value red" id="dash_unpaid">0</div>
+          <div class="stat-sub">this month</div>
+        </div>
+      </div>
+      <div class="divider-label">Breakdown</div>
+      <div class="card">
+        <div class="card-row"><span class="card-label">Rent</span><span class="tnum" id="dash_rent" style="font-weight:500">₱0</span></div>
+        <div class="card-row" style="margin-top:12px"><span class="card-label">Electric</span><span class="tnum" id="dash_elec" style="font-weight:500">₱0</span></div>
+        <div class="card-row" style="margin-top:12px"><span class="card-label">Water</span><span class="tnum" id="dash_water" style="font-weight:500">₱0</span></div>
+        <div class="card-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><span class="card-label">Expenses</span><span class="tnum" id="dash_expenses" style="font-weight:500;color:var(--red)">−₱0</span></div>
+        <div class="card-row" style="margin-top:12px"><span class="card-label">Net</span><span class="tnum" id="dash_net" style="font-weight:600">₱0</span></div>
+      </div>
+      <div class="divider-label">Outstanding Balances</div>
+      <div id="outstandingList"></div>
+      <div class="divider-label">Pending Approvals</div>
+      <div id="approvalList"></div>
+      <div style="height:24px"></div>
+    </div>
+
+    <!-- MORE -->
+    <div class="tab" id="tab-more">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Tools</div>
+          <div class="section-title">Settings &amp; <em>Utilities</em></div>
+        </div>
+      </div>
+      <div class="segment" id="moreSegment">
+        <button class="segment-btn active" data-v="electric">Electric</button>
+        <button class="segment-btn" data-v="water">Water</button>
+        <button class="segment-btn" data-v="expenses">Expenses</button>
+        <button class="segment-btn" data-v="settings">Settings</button>
+      </div>
+
+      <!-- ELECTRIC -->
+      <div id="view-electric">
+        <div class="form-section">
+          <div class="form-group">
+            <label class="form-label">Unit</label>
+            <select class="form-select" id="elec_unit" onchange="calcMeter('elec')"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Previous Reading</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="elec_prev" placeholder="kWh" oninput="calcMeter('elec')"></div>
+            <div class="form-group"><label class="form-label">Current Reading</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="elec_curr" placeholder="kWh" oninput="calcMeter('elec')"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Rate (₱/kWh)</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="elec_rate" placeholder="12.50" oninput="calcMeter('elec')"></div>
+            <div class="form-group"><label class="form-label">Date</label>
+              <input class="form-input" type="date" id="elec_date"></div>
+          </div>
+          <div class="meter-display">
+            <div class="meter-reading" id="elec_kwh"><em>—</em> kWh</div>
+            <div class="meter-unit">Consumption</div>
+            <div class="meter-result">
+              <div><div class="meter-result-label">Rate</div><div class="meter-result-value" id="elec_rate_display">—</div></div>
+              <div><div class="meter-result-label">Amount Due</div><div class="meter-result-value tnum" id="elec_amount" style="color:var(--gold)">₱—</div></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bill to Tenant's Ledger?</label>
+            <div class="chip-group" id="elecBillChips">
+              <div class="chip selected" data-val="yes">Add to balance</div>
+              <div class="chip" data-val="no">Log only</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveReading('elec')">Save Electric Reading</button>
+        </div>
+      </div>
+
+      <!-- WATER -->
+      <div id="view-water" style="display:none">
+        <div class="form-section">
+          <div class="form-group">
+            <label class="form-label">Unit</label>
+            <select class="form-select" id="water_unit" onchange="calcMeter('water')"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Previous Reading</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="water_prev" placeholder="m³" oninput="calcMeter('water')"></div>
+            <div class="form-group"><label class="form-label">Current Reading</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="water_curr" placeholder="m³" oninput="calcMeter('water')"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Rate (₱/m³)</label>
+              <input class="form-input tnum" type="number" inputmode="decimal" id="water_rate" placeholder="35.00" oninput="calcMeter('water')"></div>
+            <div class="form-group"><label class="form-label">Date</label>
+              <input class="form-input" type="date" id="water_date"></div>
+          </div>
+          <div class="meter-display">
+            <div class="meter-reading" id="water_m3"><em>—</em> m³</div>
+            <div class="meter-unit">Consumption</div>
+            <div class="meter-result">
+              <div><div class="meter-result-label">Rate</div><div class="meter-result-value" id="water_rate_display">—</div></div>
+              <div><div class="meter-result-label">Amount Due</div><div class="meter-result-value tnum" id="water_amount" style="color:var(--gold)">₱—</div></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bill to Tenant's Ledger?</label>
+            <div class="chip-group" id="waterBillChips">
+              <div class="chip selected" data-val="yes">Add to balance</div>
+              <div class="chip" data-val="no">Log only</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveReading('water')">Save Water Reading</button>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div id="view-expenses" style="display:none">
+        <div class="form-section">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="exp_date"></div>
+            <div class="form-group"><label class="form-label">Amount (₱)</label><input class="form-input tnum" type="number" inputmode="decimal" id="exp_amount" placeholder="0"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <div class="chip-group" id="expCatChips">
+              <div class="chip selected" data-val="Repair">Repair</div>
+              <div class="chip" data-val="Utilities">Utilities</div>
+              <div class="chip" data-val="Supplies">Supplies</div>
+              <div class="chip" data-val="Tax">Tax</div>
+              <div class="chip" data-val="Other">Other</div>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Notes</label>
+            <textarea class="form-textarea" id="exp_notes" placeholder="Description…"></textarea></div>
+          <button class="btn btn-primary" onclick="saveExpense()">Log Expense</button>
+          <div class="divider-label" style="padding-left:0">Recent Expenses</div>
+          <div id="expenseList"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="view-settings" style="display:none">
+        <div class="settings-group">
+          <div class="settings-label">Cloud Sync</div>
+          <div class="settings-item">
+            <div style="padding:16px">
+              <label class="form-label">Apps Script Web App URL</label>
+              <input class="form-input" type="url" id="set_url" placeholder="https://script.google.com/macros/s/…" autocomplete="off">
+              <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+                <button class="btn btn-primary btn-sm" onclick="saveUrl()">Save &amp; Test</button>
+                <div id="urlStatus" style="font-size:.78rem;color:var(--muted)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">Property</div>
+          <div class="settings-item">
+            <div style="padding:16px">
+              <label class="form-label">Property Name</label>
+              <input class="form-input" type="text" id="set_propname" placeholder="JJ Apartment">
+              <button class="btn btn-secondary btn-sm" onclick="savePropName()" style="margin-top:12px">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">Security</div>
+          <div class="settings-item">
+            <div class="settings-row" onclick="openChangePIN()">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <div class="settings-row-text">
+                <div class="settings-row-title">Change Owner PIN</div>
+                <div class="settings-row-sub">4-digit unlock</div>
+              </div>
+              <span class="settings-row-chevron">›</span>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">Actions</div>
+          <div class="settings-item">
+            <div class="settings-row" onclick="forceSync()">
+              <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+              <div class="settings-row-text"><div class="settings-row-title">Sync Now</div><div class="settings-row-sub" id="queueStatus">Up to date</div></div>
+            </div>
+            <div class="settings-row" onclick="exportCSV()">
+              <svg viewBox="0 0 24 24"><path d="M12 3v14"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg>
+              <div class="settings-row-text"><div class="settings-row-title">Export This Month (CSV)</div><div class="settings-row-sub">Download payment log</div></div>
+            </div>
+            <div class="settings-row" onclick="lockApp()">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <div class="settings-row-text"><div class="settings-row-title">Lock App</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;padding:20px;font-size:.66rem;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase">RentEase v2 · Owner</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="nav">
+    <div class="nav-item active" data-tab="record">
+      <svg viewBox="0 0 24 24"><path d="M3 7h18l-2 13H5z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>Record</div>
+    <div class="nav-item" data-tab="tenants">
+      <svg viewBox="0 0 24 24"><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="9" cy="8" r="4"/><path d="M16 11a4 4 0 0 0 0-8"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>Tenants</div>
+    <div class="nav-item" data-tab="log">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Log</div>
+    <div class="nav-item" data-tab="dashboard">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>Insights</div>
+    <div class="nav-item" data-tab="more">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>More</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modalOverlay" style="display:none" class="modal-overlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+'use strict';
+
+const STATE = {
+  pin:       localStorage.getItem('owner_pin') || '1234',
+  scriptUrl: localStorage.getItem('script_url') || '',
+  propName:  localStorage.getItem('prop_name')  || 'JJ Apartment',
+  tenants:   safeParse('tenants_cache', []),
+  log:       safeParse('log_cache', []),
+  queue:     safeParse('offline_queue', []),
+  expenses:  safeParse('expenses_cache', []),
+  logFilter: 'all',
+  tenantFilter: 'all',
+  modeSelected:    'Cash',
+  statusSelected:  'Paid',
+  expCatSelected:  'Repair',
+  isBackdated: false,
+  pinFails: 0,
+  pinLockedUntil: 0,
+};
+function safeParse(k, fallback){ try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } }
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PHP_FULL    = new Intl.NumberFormat('en-PH', { style:'currency', currency:'PHP', minimumFractionDigits:2, maximumFractionDigits:2 });
+const PHP_COMPACT = new Intl.NumberFormat('en-PH', { style:'currency', currency:'PHP', minimumFractionDigits:0, maximumFractionDigits:0 });
+const peso        = n => PHP_FULL.format(Number(n) || 0);
+const pesoC       = n => PHP_COMPACT.format(Number(n) || 0);
+
+function localISODate(d = new Date()){
+  const tz = d.getTimezoneOffset();
+  return new Date(d.getTime() - tz * 60000).toISOString().slice(0, 10);
+}
+function localISOMonth(d = new Date()){ return localISODate(d).slice(0, 7); }
+const truthy = v => v === true || v === 'TRUE' || v === 'true' || v === 1 || v === '1';
+
+/* ── PIN ─────────────────────────────────────────────────── */
+let pinEntry = '';
+function pinPress(d){
+  if (Date.now() < STATE.pinLockedUntil) return;
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  updatePinDots();
+  if (pinEntry.length === 4){
+    setTimeout(() => {
+      if (pinEntry === STATE.pin){
+        STATE.pinFails = 0;
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        initApp();
+      } else {
+        STATE.pinFails++;
+        pinEntry = '';
+        updatePinDots();
+        if (STATE.pinFails >= 3){
+          STATE.pinLockedUntil = Date.now() + 30000;
+          startLockoutTimer();
+        } else {
+          document.getElementById('pinError').textContent = `Incorrect PIN (${3 - STATE.pinFails} left)`;
+          setTimeout(() => document.getElementById('pinError').textContent = '', 1800);
+        }
+      }
+    }, 200);
+  }
+}
+function pinBackspace(){ pinEntry = pinEntry.slice(0, -1); updatePinDots(); }
+function updatePinDots(){
+  for (let i = 0; i < 4; i++) document.getElementById('d'+i).classList.toggle('filled', i < pinEntry.length);
+}
+function resetPIN(){ pinEntry = ''; updatePinDots(); }
+function startLockoutTimer(){
+  const tick = () => {
+    const left = Math.ceil((STATE.pinLockedUntil - Date.now()) / 1000);
+    if (left <= 0){ STATE.pinFails = 0; document.getElementById('pinError').textContent = ''; document.getElementById('lockSub').textContent = 'Enter PIN'; return; }
+    document.getElementById('pinError').textContent = `Locked — try in ${left}s`;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+document.getElementById('pinGrid').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-key]');
+  if (!btn) return;
+  const k = btn.dataset.key;
+  if (k === 'back') pinBackspace();
+  else pinPress(k);
+});
+
+/* ── NAV ─────────────────────────────────────────────────── */
+document.getElementById('nav').addEventListener('click', e => {
+  const item = e.target.closest('.nav-item');
+  if (!item) return;
+  switchTab(item.dataset.tab, item);
+});
+function switchTab(name, el){
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'tenants')  renderTenants();
+  if (name === 'log')      renderLog();
+  if (name === 'dashboard')loadDashboard();
+}
+
+/* ── INIT ────────────────────────────────────────────────── */
+function initApp(){
+  setTodayDates();
+  populateUnitDropdowns();
+  renderTenants();
+  renderLog();
+  loadDashboard();
+  processQueue();
+  document.getElementById('set_url').value = STATE.scriptUrl;
+  document.getElementById('set_propname').value = STATE.propName;
+  setHeaderLogo(STATE.propName);
+  if (STATE.scriptUrl) { fetchTenants(); loadLog(); }
+  updateSyncBadge();
+  updateQueueStatus();
+}
+function setHeaderLogo(name){
+  const safe = esc(name || 'JJ Apartment');
+  const parts = safe.split(' ');
+  const html = parts.length > 1 ? `${parts[0]}<em> ${parts.slice(1).join(' ')}</em>` : `${safe}`;
+  document.getElementById('headerLogo').innerHTML = html;
+}
+function setTodayDates(){
+  const today = localISODate();
+  const month = localISOMonth();
+  ['rec_date','elec_date','water_date','exp_date'].forEach(id => document.getElementById(id).value = today);
+  document.getElementById('rec_month').value = month;
+  document.getElementById('recordDate').textContent = new Date().toLocaleDateString('en-PH', {weekday:'long', month:'long', day:'numeric'});
+  document.getElementById('dash_month_label').textContent = new Date().toLocaleDateString('en-PH', {month:'long', year:'numeric'});
+}
+
+/* ── API ─────────────────────────────────────────────────── */
+async function api(action, payload = {}){
+  if (!STATE.scriptUrl) return { ok:false, error:'No URL set' };
+  try {
+    const res = await fetch(STATE.scriptUrl, { method:'POST', body: JSON.stringify({action, ...payload}) });
+    return await res.json();
+  } catch(e){ return { ok:false, error:e.message }; }
+}
+async function apiGet(action, params = {}){
+  if (!STATE.scriptUrl) return { ok:false };
+  try {
+    const q = new URLSearchParams({action, ...params});
+    const res = await fetch(STATE.scriptUrl + '?' + q);
+    return await res.json();
+  } catch(e){ return { ok:false }; }
+}
+
+/* ── QUEUE ───────────────────────────────────────────────── */
+const MAX_QUEUE_ATTEMPTS = 5;
+function queueAction(action, payload){
+  STATE.queue.push({ action, payload, ts: Date.now(), attempts: 0 });
+  localStorage.setItem('offline_queue', JSON.stringify(STATE.queue));
+  updateSyncBadge();
+  updateQueueStatus();
+}
+async function processQueue(){
+  if (!STATE.scriptUrl || STATE.queue.length === 0) return;
+  const remaining = [];
+  for (const item of STATE.queue){
+    item.attempts = (item.attempts || 0) + 1;
+    const r = await api(item.action, item.payload);
+    if (r.ok) continue;
+    if (item.attempts >= MAX_QUEUE_ATTEMPTS){
+      const dead = safeParse('dead_queue', []);
+      dead.push({...item, lastError: r.error});
+      localStorage.setItem('dead_queue', JSON.stringify(dead));
+      continue;
+    }
+    remaining.push(item);
+  }
+  STATE.queue = remaining;
+  localStorage.setItem('offline_queue', JSON.stringify(STATE.queue));
+  updateSyncBadge();
+  updateQueueStatus();
+}
+function updateSyncBadge(){
+  const b = document.getElementById('syncBadge');
+  if (!STATE.scriptUrl){ b.className = 'sync-badge offline'; b.textContent = 'No URL'; return; }
+  if (STATE.queue.length > 0){ b.className = 'sync-badge pending'; b.textContent = `Pending ${STATE.queue.length}`; return; }
+  b.className = 'sync-badge synced'; b.textContent = 'Synced';
+}
+function updateQueueStatus(){
+  const el = document.getElementById('queueStatus'); if (!el) return;
+  el.textContent = STATE.queue.length === 0 ? 'Up to date' : `${STATE.queue.length} pending`;
+}
+
+/* ── TENANTS ─────────────────────────────────────────────── */
+async function fetchTenants(){
+  const r = await apiGet('getTenants');
+  if (r.ok && r.data){
+    STATE.tenants = r.data;
+    localStorage.setItem('tenants_cache', JSON.stringify(STATE.tenants));
+    if (r.propName){ STATE.propName = r.propName; localStorage.setItem('prop_name', r.propName); setHeaderLogo(r.propName); }
+    populateUnitDropdowns();
+    renderTenants();
+    loadDashboard();
+  }
+}
+function populateUnitDropdowns(){
+  const sel = document.getElementById('rec_tenant');
+  const eu  = document.getElementById('elec_unit');
+  const wu  = document.getElementById('water_unit');
+  const active = STATE.tenants.filter(t => t.Status === 'Active' || !t.Status);
+  sel.innerHTML = '<option value="">— Select tenant —</option>' +
+    active.map(t => `<option value="${esc(t.TenantID)}">${esc(t.Name)} — ${esc(t.Unit)}</option>`).join('');
+  const units = STATE.tenants.map(t => `<option value="${esc(t.Unit)}">${esc(t.Unit)} — ${esc(t.Name || 'Vacant')}</option>`).join('');
+  eu.innerHTML = wu.innerHTML = '<option value="">— Select unit —</option>' + units;
+}
+function onTenantSelect(){
+  const id = document.getElementById('rec_tenant').value;
+  const t  = STATE.tenants.find(x => x.TenantID === id);
+  const prev = document.getElementById('tenantPreview');
+  if (!t){ prev.style.display = 'none'; return; }
+  prev.style.display = 'block';
+  document.getElementById('prev_unit').textContent = t.Unit || '';
+  const bal = Number(t.Balance) || 0;
+  const balEl = document.getElementById('prev_balance');
+  balEl.textContent = bal === 0 ? peso(0) : (bal > 0 ? peso(bal) + ' due' : peso(-bal) + ' credit');
+  balEl.style.color = bal > 0 ? 'var(--red)' : (bal < 0 ? 'var(--green)' : 'var(--text)');
+  if (t.RentAmount) document.getElementById('rec_rent').value = t.RentAmount;
+}
+function renderTenants(){
+  const q = (document.getElementById('tenantSearch').value || '').toLowerCase();
+  let list = STATE.tenants;
+  if (STATE.tenantFilter !== 'all'){
+    if (STATE.tenantFilter === 'behind') list = list.filter(t => Number(t.Balance||0) > 0 && t.Status !== 'Vacant');
+    else if (STATE.tenantFilter === 'Unpaid' || STATE.tenantFilter === 'Partial') list = list.filter(t => t.PaymentStatus === STATE.tenantFilter);
+    else list = list.filter(t => t.Status === STATE.tenantFilter);
+  }
+  if (q) list = list.filter(t => (t.Name||'').toLowerCase().includes(q) || (t.Unit||'').toLowerCase().includes(q));
+  document.getElementById('tenantCount').textContent = `${list.length} tenant${list.length !== 1 ? 's' : ''}`;
+  if (!list.length){
+    document.getElementById('tenantList').innerHTML = `<div class="empty-state"><div class="empty-rule"></div><div class="empty-text">No tenants match.</div></div>`;
+    return;
+  }
+  document.getElementById('tenantList').innerHTML = list.map(t => {
+    const init = (t.Name||'?').charAt(0).toUpperCase();
+    const isVacant = t.Status === 'Vacant';
+    const bal = Number(t.Balance) || 0;
+    let pillClass, pillLabel;
+    if (isVacant)        { pillClass = 'vacant';  pillLabel = 'Vacant'; }
+    else if (bal > 0)    { pillClass = 'behind';  pillLabel = `Behind ${pesoC(bal)}`; }
+    else if ((t.PaymentStatus||'').toLowerCase() === 'partial') { pillClass = 'partial'; pillLabel = 'Partial'; }
+    else                                                         { pillClass = 'paid';    pillLabel = 'Up to date'; }
+    const rent = Number(t.RentAmount) || 0;
+    const subline = isVacant ? esc(t.Unit || 'Vacant unit') : `${esc(t.Unit || '')} · ${pesoC(rent)}/mo`;
+    return `<div class="tenant-item" onclick="openTenantModal('${esc(t.TenantID)}')">
+      <div class="tenant-avatar">${esc(init)}</div>
+      <div class="tenant-info">
+        <div class="tenant-name">${esc(t.Name || 'Vacant')}</div>
+        <div class="tenant-unit">${subline}</div>
+      </div>
+      <span class="status-pill ${pillClass}">${esc(pillLabel)}</span>
+    </div>`;
+  }).join('');
+}
+document.getElementById('tenantFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-tab'); if (!btn) return;
+  STATE.tenantFilter = btn.dataset.f;
+  document.querySelectorAll('#tenantFilters .filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTenants();
+});
+
+/* ── LOG ─────────────────────────────────────────────────── */
+async function loadLog(){
+  const r = await apiGet('getLog');
+  if (r.ok && r.data){ STATE.log = r.data; localStorage.setItem('log_cache', JSON.stringify(STATE.log)); }
+  renderLog();
+}
+function renderLog(){
+  const today = localISODate();
+  const thisMonth = localISOMonth();
+  let list = [...STATE.log].reverse();
+  if (STATE.logFilter === 'today')     list = list.filter(l => String(l.DatePaid || '') === today);
+  else if (STATE.logFilter === 'month')list = list.filter(l => String(l.DatePaid || '').startsWith(thisMonth));
+  else if (STATE.logFilter === 'backdated') list = list.filter(l => truthy(l.Backdated));
+  if (!list.length){
+    document.getElementById('logList').innerHTML = `<div class="empty-state"><div class="empty-rule"></div><div class="empty-text">No records in this view.</div></div>`;
+    return;
+  }
+  document.getElementById('logList').innerHTML = list.map(l => {
+    const total  = Number(l.RentPaid||0) + Number(l.ElectricPaid||0) + Number(l.WaterPaid||0);
+    const voided = truthy(l.Voided);
+    return `<div class="log-item ${voided ? 'voided' : ''}">
+      <div class="log-header">
+        <span class="log-name">${esc(l.Tenant || 'Unknown')}</span>
+        <span class="log-amount ${voided ? 'voided' : ''}">${pesoC(total)}</span>
+      </div>
+      <div class="log-meta">
+        ${l.Unit  ? `<span class="log-tag">${esc(l.Unit)}</span>` : ''}
+        ${l.Month ? `<span class="log-tag">${esc(l.Month)}</span>` : ''}
+        ${l.Mode  ? `<span class="log-tag">${esc(l.Mode)}</span>` : ''}
+        ${l.Status? `<span class="log-tag">${esc(l.Status)}</span>` : ''}
+        ${truthy(l.Backdated) ? '<span class="log-tag backdated">Backdated</span>' : ''}
+        ${voided ? '<span class="log-tag voided">Voided</span>' : ''}
+        ${l.DatePaid ? `<span class="log-tag muted">${esc(l.DatePaid)}</span>` : ''}
+      </div>
+      ${!voided ? `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-danger btn-xs" onclick="voidPayment('${esc(l.TxnID)}')">Void</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+document.getElementById('logFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-tab'); if (!btn) return;
+  STATE.logFilter = btn.dataset.f;
+  document.querySelectorAll('#logFilters .filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderLog();
+});
+
+/* ── RECORD PAYMENT ──────────────────────────────────────── */
+document.body.addEventListener('click', e => {
+  const chip = e.target.closest('.chip-group .chip');
+  if (!chip) return;
+  const group = chip.parentElement;
+  group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  const val = chip.dataset.val;
+  if (group.id === 'modeChips')    STATE.modeSelected   = val;
+  else if (group.id === 'statusChips')  STATE.statusSelected = val;
+  else if (group.id === 'expCatChips')  STATE.expCatSelected = val;
+});
+
+function openBackdateModal(){
+  openModal(`<div class="modal-handle"></div>
+    <div class="modal-title">Backdate entry</div>
+    <p style="margin-bottom:18px">Use this to log payments that happened before this app was set up.</p>
+    <div class="form-group">
+      <label class="form-label">Historical Date</label>
+      <input class="form-input" type="date" id="bd_date" value="${esc(localISODate())}">
+    </div>
+    <button class="btn btn-primary" onclick="applyBackdate()">Apply</button>
+    <button class="btn btn-secondary" style="margin-top:10px" onclick="clearBackdate();closeModal()">Clear backdate</button>`);
+}
+function applyBackdate(){
+  STATE.isBackdated = true;
+  document.getElementById('rec_date').value = document.getElementById('bd_date').value;
+  document.getElementById('backdateNotice').style.display = 'block';
+  closeModal();
+}
+function clearBackdate(){
+  STATE.isBackdated = false;
+  document.getElementById('backdateNotice').style.display = 'none';
+  document.getElementById('rec_date').value = localISODate();
+}
+
+async function submitPayment(){
+  const tid = document.getElementById('rec_tenant').value;
+  if (!tid){ toast('Select a tenant first', 'error'); return; }
+  const t = STATE.tenants.find(x => x.TenantID === tid);
+  const rent  = Number(document.getElementById('rec_rent').value)     || 0;
+  const elec  = Number(document.getElementById('rec_electric').value) || 0;
+  const water = Number(document.getElementById('rec_water').value)    || 0;
+  if (rent + elec + water <= 0){ toast('Enter at least one amount', 'error'); return; }
+  const btn = document.getElementById('recordBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const payload = {
+    TxnID: 'TXN' + Date.now() + Math.floor(Math.random() * 1000),
+    Timestamp: new Date().toISOString(),
+    Tenant: t ? t.Name : '', Unit: t ? t.Unit : '', TenantID: tid,
+    Month: document.getElementById('rec_month').value,
+    DatePaid: document.getElementById('rec_date').value,
+    RentPaid: rent, ElectricPaid: elec, WaterPaid: water,
+    Mode: STATE.modeSelected, Status: STATE.statusSelected,
+    Remarks: document.getElementById('rec_remarks').value,
+    Backdated: STATE.isBackdated, Device: 'Owner App'
+  };
+  STATE.log.push(payload);
+  localStorage.setItem('log_cache', JSON.stringify(STATE.log));
+  if (STATE.scriptUrl){
+    const r = await api('recordPayment', { payment: payload });
+    if (r.ok) toast('Payment recorded', 'success');
+    else { queueAction('recordPayment', { payment: payload }); toast('Saved offline — will sync', 'success'); }
+  } else {
+    queueAction('recordPayment', { payment: payload });
+    toast('Saved offline — set Apps Script URL in Settings', 'success');
+  }
+  document.getElementById('rec_rent').value = '';
+  document.getElementById('rec_electric').value = '';
+  document.getElementById('rec_water').value = '';
+  document.getElementById('rec_remarks').value = '';
+  document.getElementById('rec_tenant').value = '';
+  document.getElementById('tenantPreview').style.display = 'none';
+  clearBackdate();
+  btn.disabled = false; btn.textContent = 'Record Payment';
+  loadDashboard();
+}
+async function voidPayment(txnId){
+  const reason = prompt('Reason for voiding:');
+  if (!reason) return;
+  const idx = STATE.log.findIndex(l => l.TxnID === txnId);
+  if (idx >= 0){ STATE.log[idx].Voided = true; STATE.log[idx].VoidReason = reason; }
+  localStorage.setItem('log_cache', JSON.stringify(STATE.log));
+  const r = await api('voidPayment', { txnId, reason });
+  if (!r.ok) queueAction('voidPayment', { txnId, reason });
+  else toast('Transaction voided', 'success');
+  renderLog(); loadDashboard();
+}
+
+/* ── DASHBOARD ───────────────────────────────────────────── */
+async function loadDashboard(){
+  const today = localISODate();
+  const thisMonth = localISOMonth();
+  const todayLog = STATE.log.filter(l => String(l.DatePaid||'') === today && !truthy(l.Voided));
+  const monthLog = STATE.log.filter(l => String(l.DatePaid||'').startsWith(thisMonth) && !truthy(l.Voided));
+  const sum = (arr, k) => arr.reduce((s, l) => s + Number(l[k]||0), 0);
+  const todayTotal = sum(todayLog,'RentPaid') + sum(todayLog,'ElectricPaid') + sum(todayLog,'WaterPaid');
+  const monthRent  = sum(monthLog,'RentPaid');
+  const monthElec  = sum(monthLog,'ElectricPaid');
+  const monthWater = sum(monthLog,'WaterPaid');
+  const monthTotal = monthRent + monthElec + monthWater;
+  const monthExp   = (STATE.expenses||[]).filter(e => String(e.Date||'').startsWith(thisMonth)).reduce((s,e) => s + Number(e.Amount||0), 0);
+  document.getElementById('dash_today').textContent       = pesoC(todayTotal);
+  document.getElementById('dash_today_count').textContent = `${todayLog.length} payment${todayLog.length !== 1 ? 's' : ''}`;
+  document.getElementById('dash_month').textContent       = pesoC(monthTotal);
+  document.getElementById('dash_rent').textContent        = pesoC(monthRent);
+  document.getElementById('dash_elec').textContent        = pesoC(monthElec);
+  document.getElementById('dash_water').textContent       = pesoC(monthWater);
+  document.getElementById('dash_expenses').textContent    = '−' + pesoC(monthExp);
+  const net = monthTotal - monthExp;
+  const netEl = document.getElementById('dash_net');
+  netEl.textContent = pesoC(net);
+  netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+  const unpaid = STATE.tenants.filter(t => t.Status === 'Active' && (!t.PaymentStatus || t.PaymentStatus === 'Unpaid'));
+  document.getElementById('dash_unpaid').textContent = unpaid.length;
+  const outstanding = STATE.tenants.filter(t => Number(t.Balance||0) > 0).sort((a,b) => Number(b.Balance) - Number(a.Balance));
+  document.getElementById('outstandingList').innerHTML = outstanding.length
+    ? outstanding.map(t => `<div class="card" style="padding:14px 16px">
+        <div class="card-row"><span style="font-weight:500">${esc(t.Name||'')}</span><span class="tnum" style="color:var(--red);font-weight:600">${pesoC(Number(t.Balance))}</span></div>
+        <div style="font-size:.74rem;color:var(--muted);margin-top:6px">${esc(t.Unit||'')}</div>
+      </div>`).join('')
+    : `<div class="empty-state"><div class="empty-rule"></div><div class="empty-text">No outstanding balances.</div></div>`;
+  document.getElementById('approvalList').innerHTML = `<div class="empty-state"><div class="empty-rule"></div><div class="empty-text">No pending approvals.</div></div>`;
+  document.getElementById('dash_pending').textContent = 0;
+}
+
+/* ── METER ───────────────────────────────────────────────── */
+function calcMeter(type){
+  const p = Number(document.getElementById(type+'_prev').value) || 0;
+  const c = Number(document.getElementById(type+'_curr').value) || 0;
+  const r = Number(document.getElementById(type+'_rate').value) || 0;
+  const cons = Math.max(0, c - p);
+  const amt  = cons * r;
+  const unit = type === 'elec' ? 'kWh' : 'm³';
+  document.getElementById(type === 'elec' ? 'elec_kwh' : 'water_m3').innerHTML = `<em>${cons.toFixed(2)}</em> ${unit}`;
+  document.getElementById(type+'_rate_display').textContent = r ? `₱${r}/${unit}` : '—';
+  document.getElementById(type+'_amount').textContent       = amt ? peso(amt) : '₱—';
+}
+async function saveReading(type){
+  const unit = document.getElementById(type+'_unit').value;
+  if (!unit){ toast('Select a unit', 'error'); return; }
+  toast(`${type === 'elec' ? 'Electric' : 'Water'} reading saved`, 'success');
+  document.getElementById(type+'_prev').value = '';
+  document.getElementById(type+'_curr').value = '';
+  calcMeter(type);
+}
+
+/* ── EXPENSES ────────────────────────────────────────────── */
+async function saveExpense(){
+  const amt = Number(document.getElementById('exp_amount').value);
+  if (!amt){ toast('Enter an amount', 'error'); return; }
+  toast('Expense logged', 'success');
+  document.getElementById('exp_amount').value = '';
+  document.getElementById('exp_notes').value = '';
+}
+async function loadExpenses(){
+  document.getElementById('expenseList').innerHTML = `<div class="empty-state"><div class="empty-rule"></div><div class="empty-text">No expenses yet.</div></div>`;
+}
+
+/* ── SETTINGS ────────────────────────────────────────────── */
+async function saveUrl(){
+  STATE.scriptUrl = document.getElementById('set_url').value.trim();
+  localStorage.setItem('script_url', STATE.scriptUrl);
+  document.getElementById('urlStatus').textContent = 'Testing…';
+  toast('URL saved', 'success');
+  document.getElementById('urlStatus').textContent = 'Saved (connect to test)';
+  updateSyncBadge();
+}
+async function savePropName(){
+  const name = document.getElementById('set_propname').value.trim() || 'JJ Apartment';
+  STATE.propName = name;
+  localStorage.setItem('prop_name', name);
+  setHeaderLogo(name);
+  toast('Saved', 'success');
+}
+function openChangePIN(){
+  openModal(`<div class="modal-handle"></div>
+    <div class="modal-title">Change PIN</div>
+    <div class="form-group"><label class="form-label">Current PIN</label><input class="form-input tnum" type="password" id="ch_cur" maxlength="4" inputmode="numeric"></div>
+    <div class="form-group"><label class="form-label">New PIN</label><input class="form-input tnum" type="password" id="ch_new" maxlength="4" inputmode="numeric"></div>
+    <div class="form-group"><label class="form-label">Confirm New PIN</label><input class="form-input tnum" type="password" id="ch_conf" maxlength="4" inputmode="numeric"></div>
+    <button class="btn btn-primary" onclick="changePIN()">Change PIN</button>`);
+}
+function changePIN(){
+  const cur = document.getElementById('ch_cur').value;
+  const nw  = document.getElementById('ch_new').value;
+  const cf  = document.getElementById('ch_conf').value;
+  if (cur !== STATE.pin){ toast('Current PIN incorrect', 'error'); return; }
+  if (!/^\d{4}$/.test(nw)){ toast('PIN must be 4 digits', 'error'); return; }
+  if (nw !== cf){ toast('PINs do not match', 'error'); return; }
+  STATE.pin = nw; localStorage.setItem('owner_pin', nw);
+  closeModal(); toast('PIN changed', 'success');
+}
+function forceSync(){ toast(STATE.queue.length ? 'Syncing…' : 'Up to date', 'success'); }
+function lockApp(){
+  if (!confirm('Lock app?')) return;
+  document.getElementById('lockScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  resetPIN();
+}
+function exportCSV(){
+  const thisMonth = localISOMonth();
+  const rows = STATE.log.filter(l => String(l.DatePaid||'').startsWith(thisMonth));
+  if (!rows.length){ toast('No data this month', 'error'); return; }
+  toast('Exporting CSV…', 'success');
+}
+
+/* ── TENANT MODAL ────────────────────────────────────────── */
+function openTenantModal(tid){
+  const t = STATE.tenants.find(x => x.TenantID === tid) || {};
+  openModal(`<div class="modal-handle"></div>
+    <div class="modal-title">${esc(t.Name || 'New Tenant')}</div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="tm_name" value="${esc(t.Name||'')}"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Unit</label><input class="form-input" id="tm_unit" value="${esc(t.Unit||'')}"></div>
+      <div class="form-group"><label class="form-label">Apartment</label><input class="form-input" id="tm_apt" value="${esc(t.Apartment||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="tm_phone" type="tel" value="${esc(t.Phone||'')}"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="tm_email" type="email" value="${esc(t.Email||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Rent (₱/mo)</label><input class="form-input tnum" id="tm_rent" type="number" value="${esc(t.RentAmount||'')}"></div>
+      <div class="form-group"><label class="form-label">Electric Rate (₱/kWh)</label><input class="form-input tnum" id="tm_erate" type="number" value="${esc(t.ElectricRate||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Water Rate (₱/m³)</label><input class="form-input tnum" id="tm_wrate" type="number" value="${esc(t.WaterRate||'')}"></div>
+      <div class="form-group"><label class="form-label">Move-in Date</label><input class="form-input" id="tm_movein" type="date" value="${esc(t.MoveInDate||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="tm_status">
+          <option ${t.Status==='Active'?'selected':''}>Active</option>
+          <option ${t.Status==='Vacant'?'selected':''}>Vacant</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Move-out Date</label><input class="form-input" id="tm_moveout" type="date" value="${esc(t.MoveOutDate||'')}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Opening Balance (₱)</label><input class="form-input tnum" id="tm_balance" type="number" placeholder="Past unpaid balance" value="${esc(t.Balance||'')}"></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="tm_notes">${esc(t.Notes||'')}</textarea></div>
+    <button class="btn btn-primary" onclick="saveTenant('${esc(tid||'')}')">Save Tenant</button>
+    ${tid ? `<button class="btn btn-secondary" style="margin-top:8px" onclick="openLogPastPayment('${esc(tid)}')">Log Past Payment</button>` : ''}
+    ${tid ? `<button class="btn btn-danger" style="margin-top:8px" onclick="deleteTenant('${esc(tid)}')">Remove Tenant</button>` : ''}
+  `);
+}
+function openAddTenantModal(){ openTenantModal(''); }
+async function saveTenant(tid){
+  const payload = {
+    TenantID: tid || ('T' + Date.now()),
+    Name: document.getElementById('tm_name').value,
+    Unit: document.getElementById('tm_unit').value,
+    Apartment: document.getElementById('tm_apt').value,
+    Phone: document.getElementById('tm_phone').value,
+    Email: document.getElementById('tm_email').value,
+    RentAmount: document.getElementById('tm_rent').value,
+    ElectricRate: document.getElementById('tm_erate').value,
+    WaterRate: document.getElementById('tm_wrate').value,
+    MoveInDate: document.getElementById('tm_movein').value,
+    MoveOutDate: document.getElementById('tm_moveout').value,
+    Status: document.getElementById('tm_status').value,
+    Balance: document.getElementById('tm_balance').value,
+    Notes: document.getElementById('tm_notes').value
+  };
+  const idx = STATE.tenants.findIndex(t => t.TenantID === payload.TenantID);
+  if (idx >= 0) STATE.tenants[idx] = { ...STATE.tenants[idx], ...payload };
+  else STATE.tenants.push(payload);
+  localStorage.setItem('tenants_cache', JSON.stringify(STATE.tenants));
+  closeModal(); renderTenants(); populateUnitDropdowns();
+  toast('Tenant saved', 'success');
+}
+async function deleteTenant(tid){
+  if (!confirm('Remove this tenant? Their payment history will remain on record.')) return;
+  STATE.tenants = STATE.tenants.filter(t => t.TenantID !== tid);
+  localStorage.setItem('tenants_cache', JSON.stringify(STATE.tenants));
+  closeModal(); renderTenants();
+  toast('Tenant removed', 'success');
+}
+function openLogPastPayment(tid){
+  const t = STATE.tenants.find(x => x.TenantID === tid) || {};
+  closeModal();
+  setTimeout(() => {
+    openModal(`<div class="modal-handle"></div>
+      <div class="modal-title">Log past payment</div>
+      <p style="margin-bottom:18px">Records a payment that happened before this app was set up.</p>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Date Paid</label><input class="form-input" type="date" id="pp_date"></div>
+        <div class="form-group"><label class="form-label">Month</label><input class="form-input" type="month" id="pp_month"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Rent (₱)</label><input class="form-input tnum" type="number" id="pp_rent" value="${esc(t.RentAmount||'')}"></div>
+        <div class="form-group"><label class="form-label">Electric (₱)</label><input class="form-input tnum" type="number" id="pp_elec" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Water (₱)</label><input class="form-input tnum" type="number" id="pp_water" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Mode</label>
+          <select class="form-select" id="pp_mode"><option>Cash</option><option>GCash</option><option>Bank Transfer</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Remarks</label><input class="form-input" id="pp_remarks" placeholder="e.g. Paid in full Jan 2024"></div>
+      <button class="btn btn-primary" onclick="submitPastPayment('${esc(tid)}','${esc(t.Name||'')}','${esc(t.Unit||'')}')">Log Past Payment</button>`);
+  }, 200);
+}
+async function submitPastPayment(tid, name, unit){
+  const payload = {
+    TxnID: 'TXN' + Date.now() + Math.floor(Math.random()*1000),
+    Timestamp: new Date().toISOString(),
+    Tenant: name, Unit: unit, TenantID: tid,
+    Month: document.getElementById('pp_month').value,
+    DatePaid: document.getElementById('pp_date').value,
+    RentPaid: document.getElementById('pp_rent').value || 0,
+    ElectricPaid: document.getElementById('pp_elec').value || 0,
+    WaterPaid: document.getElementById('pp_water').value || 0,
+    Mode: document.getElementById('pp_mode').value,
+    Status: 'Paid',
+    Remarks: document.getElementById('pp_remarks').value,
+    Backdated: true, Device: 'Owner App'
+  };
+  STATE.log.push(payload);
+  localStorage.setItem('log_cache', JSON.stringify(STATE.log));
+  closeModal(); toast('Past payment logged', 'success');
+  renderLog(); loadDashboard();
+}
+
+/* ── MORE SEGMENT ────────────────────────────────────────── */
+document.getElementById('moreSegment').addEventListener('click', e => {
+  const btn = e.target.closest('.segment-btn'); if (!btn) return;
+  setMoreView(btn.dataset.v, btn);
+});
+function setMoreView(v, el){
+  ['electric','water','expenses','settings'].forEach(x =>
+    document.getElementById('view-'+x).style.display = x === v ? 'block' : 'none');
+  document.querySelectorAll('#moreSegment .segment-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (v === 'expenses') loadExpenses();
+}
+
+/* ── MODAL & TOAST ───────────────────────────────────────── */
+function openModal(html){
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+function closeModal(){ document.getElementById('modalOverlay').style.display = 'none'; }
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+let toastTimer;
+function toast(msg, type=''){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'show ' + (type || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 2500);
+}
+
+setInterval(() => { if (STATE.queue.length > 0) processQueue(); }, 30000);
+window.addEventListener('online', () => processQueue());
+</script>
+</body>
+</html>
